@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小胖</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #fff;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    user-select: none;
+  }
+
+  /* 第一幕：白底一行字 */
+  #s1 {
+    position: fixed; inset: 0; z-index: 10;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: opacity .35s ease;
+  }
+  #s1.hide { opacity: 0; pointer-events: none; }
+  #s1 .line {
+    font-size: clamp(1.4rem, 6vw, 2.6rem);
+    font-weight: 900;
+    color: #111;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 0 20px;
+    animation: breathe 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+
+  /* 第二幕：满屏杂乱小丑 */
+  #s2 {
+    position: fixed; inset: 0; z-index: 20;
+    background: #fff;
+    overflow: hidden;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  #s2.show { opacity: 1; pointer-events: auto; }
+
+  .clown {
+    position: absolute;
+    will-change: transform;
+    animation: wobble 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes wobble {
+    from { transform: rotate(-14deg) scale(1); }
+    to { transform: rotate(14deg) scale(1.12); }
+  }
+
+  .clown span {
+    display: block;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- 第一幕 -->
+<div id="s1">
+  <div class="line">小胖，你还真打开啊</div>
+</div>
+
+<!-- 第二幕 -->
+<div id="s2"></div>
+
+<script>
+  const s1 = document.getElementById('s1');
+  const s2 = document.getElementById('s2');
+  let entered = false;
+
+  function enterClownStorm() {
+    if (entered) return;
+    entered = true;
+
+    s1.classList.add('hide');
+    setTimeout(() => { s1.style.display = 'none'; }, 380);
+    s2.classList.add('show');
+
+    // 铺满杂乱小丑
+    const total = 90;
+    for (let i = 0; i < total; i++) {
+      const el = document.createElement('div');
+      el.className = 'clown';
+      const size = 22 + Math.random() * 54;
+      el.style.fontSize = size + 'px';
+      el.style.left = (Math.random() * 96) + 'vw';
+      el.style.top = (Math.random() * 96) + 'vh';
+      el.style.animationDuration = (0.45 + Math.random() * 1.4) + 's';
+      el.style.animationDelay = (-Math.random() * 2) + 's';
+      el.style.opacity = 0.7 + Math.random() * 0.3;
+      el.innerHTML = '<span>🤡</span>';
+      s2.appendChild(el);
+    }
+
+    // 继续疯狂追加小丑，越铺越乱
+    setInterval(() => {
+      if (s2.children.length > 220) return;
+      const el = document.createElement('div');
+      el.className = 'clown';
+      const size = 18 + Math.random() * 64;
+      el.style.fontSize = size + 'px';
+      el.style.left = (Math.random() * 96) + 'vw';
+      el.style.top = (Math.random() * 96) + 'vh';
+      el.style.animationDuration = (0.35 + Math.random() * 1.6) + 's';
+      el.style.animationDelay = (-Math.random() * 2) + 's';
+      el.style.opacity = 0.65 + Math.random() * 0.35;
+      el.innerHTML = '<span>🤡</span>';
+      s2.appendChild(el);
+    }, 60);
+  }
+
+  // 点击或 1.5 秒后自动进小丑
+  s1.addEventListener('click', enterClownStorm);
+  setTimeout(enterClownStorm, 1500);
+</script>
+</body>
+</html>
