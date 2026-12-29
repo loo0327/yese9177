@@ -12,146 +12,190 @@
     font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
     user-select: none;
   }
-
   .scene {
     position: fixed; inset: 0;
-    display: none;
-    align-items: center; justify-content: center;
-    flex-direction: column;
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; overflow: hidden;
   }
   .scene.show { display: flex; }
 
-  /* 第一幕：纯黑 + 两个黄色按钮 */
+  /* 第一幕 */
   #scene1 { background: #000; gap: 28px; z-index: 10; }
   .age-btn {
-    width: min(72vw, 300px);
-    height: 74px;
-    border: none;
-    border-radius: 14px;
-    font-size: 24px;
-    font-weight: 900;
-    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-    letter-spacing: 2px;
-    cursor: pointer;
+    width: min(72vw, 300px); height: 74px;
+    border: none; border-radius: 14px;
+    font-size: 24px; font-weight: 900;
+    letter-spacing: 2px; cursor: pointer;
     transition: transform .08s;
   }
   .age-btn:active { transform: scale(.95); }
   #btnAdult {
-    background: #ffe100;
-    color: #111;
-    box-shadow: 0 0 26px rgba(255, 225, 0, .65);
+    background: #ffe100; color: #111;
+    box-shadow: 0 0 26px rgba(255,225,0,.65);
   }
-  #btnMinor {
-    background: #a88f00;
-    color: #2a2400;
-  }
+  #btnMinor { background: #a88f00; color: #2a2400; }
 
-  /* 第二幕：白底 + 两行字 */
-  #scene2 { background: #fff; z-index: 20; overflow: hidden; }
+  /* 第二幕：白底+精神污染 */
+  #scene2 {
+    background: #fff; z-index: 20;
+    animation: screenShake .12s steps(2) infinite;
+  }
+  @keyframes screenShake {
+    0% { transform: translate(0,0); }
+    33% { transform: translate(2px,-2px); }
+    66% { transform: translate(-2px,1px); }
+    100% { transform: translate(1px,2px); }
+  }
   .s2-text {
     position: relative; z-index: 2;
-    text-align: center;
-    color: #111;
-    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-weight: 900;
+    text-align: center; padding: 0 20px;
+    font-weight: 900; line-height: 1.9;
     font-size: clamp(1.3rem, 5.4vw, 2rem);
-    line-height: 1.8;
-    padding: 0 20px;
+    color: #111;
+    animation: textRainbow .18s steps(2) infinite, textJitter .08s steps(2) infinite;
+  }
+  @keyframes textRainbow {
+    0% { color: #ff0055; }
+    25% { color: #00aa44; }
+    50% { color: #0044ff; }
+    75% { color: #ff8800; }
+    100% { color: #111; }
+  }
+  @keyframes textJitter {
+    0% { transform: translate(0,0) rotate(0); }
+    50% { transform: translate(2px,-2px) rotate(.5deg); }
+    100% { transform: translate(-2px,1px) rotate(-.5deg); }
   }
   .s2-text .line2 {
-    margin-top: 14px;
-    opacity: 0;
-    animation: fadeUp .6s ease .9s forwards;
+    margin-top: 14px; opacity: 0;
+    animation: fadeUp .45s ease .5s forwards;
   }
   @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(12px) scale(.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* 杂乱小丑层 */
+  /* 满屏小丑+文字乱飞 */
   #clownLayer {
     position: absolute; inset: 0; z-index: 3;
-    pointer-events: none;
-    overflow: hidden;
+    pointer-events: none; overflow: hidden;
   }
   .clown {
     position: absolute;
-    user-select: none;
-    pointer-events: none;
+    user-select: none; pointer-events: none;
     opacity: 0;
-    transform: scale(.2) rotate(0deg);
-    animation: clownPop .35s cubic-bezier(.2, 1.7, .4, 1) forwards,
-               clownWiggle 1.2s ease-in-out infinite alternate;
+    animation: clownPop .25s cubic-bezier(.2,1.8,.4,1) forwards,
+               clownWiggle .45s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 6px rgba(255,0,80,.45));
   }
   @keyframes clownPop {
     to { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
   }
   @keyframes clownWiggle {
-    from { margin-top: 0; margin-left: 0; }
-    to { margin-top: -6px; margin-left: 6px; }
+    from { margin-top: 0; margin-left: 0; filter: hue-rotate(0deg); }
+    to { margin-top: -8px; margin-left: 8px; filter: hue-rotate(180deg); }
+  }
+  .trollText {
+    position: absolute; z-index: 4;
+    font-weight: 900; pointer-events: none;
+    font-size: clamp(14px, 4vw, 22px);
+    white-space: nowrap;
+    text-shadow: 2px 2px 0 #000;
+    animation: trollFly 1.6s ease-out forwards;
+  }
+  @keyframes trollFly {
+    0% { opacity: 0; transform: translateY(20px) scale(.5) rotate(0); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-120px) scale(1.4) rotate(var(--rot, 20deg)); }
   }
 
-  /* 备选：雪花屏 */
-  #sceneMinor {
-    background: #000;
-    z-index: 30;
-    overflow: hidden;
+  /* 假弹窗 */
+  .fakePopup {
+    position: fixed; z-index: 50;
+    background: #f0f0f0; color: #111;
+    border: 2px solid #444; border-radius: 4px;
+    box-shadow: 4px 4px 0 rgba(0,0,0,.5);
+    width: 220px; overflow: hidden;
+    font-size: 13px; pointer-events: none;
+    animation: popupShake .1s steps(2) infinite;
   }
-  #snowCanvas {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
+  @keyframes popupShake {
+    0% { transform: translate(0,0); }
+    50% { transform: translate(2px,-2px); }
+    100% { transform: translate(-1px,1px); }
   }
+  .fakePopup .bar {
+    background: #0000aa; color: #fff;
+    padding: 3px 6px; font-size: 12px; font-weight: bold;
+    display: flex; justify-content: space-between;
+  }
+  .fakePopup .body { padding: 12px 10px; font-weight: bold; }
+  .fakePopup .btnrow {
+    padding: 0 10px 10px; text-align: right;
+  }
+  .fakePopup .btn {
+    background: #e0e0e0; border: 1px solid #888;
+    padding: 2px 10px; font-size: 12px;
+  }
+
+  /* 备选雪花屏 */
+  #sceneMinor { background: #000; z-index: 30; }
+  #snowCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .offline-box {
     position: relative; z-index: 2;
-    color: #e8e8e8;
-    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-weight: 900;
-    font-size: clamp(1.2rem, 5vw, 1.8rem);
-    letter-spacing: 2px;
-    text-align: center;
-    padding: 18px 24px;
-    background: rgba(0,0,0,.65);
-    border: 1px solid rgba(255,255,255,.35);
-    border-radius: 8px;
+    color: #fff; font-weight: 900;
+    font-size: clamp(1.3rem, 5.2vw, 2rem);
+    letter-spacing: 2px; text-align: center;
+    padding: 20px 26px;
+    background: rgba(0,0,0,.75);
+    border: 2px solid #fff;
+    animation: textJitter .1s steps(2) infinite;
   }
   .offline-box small {
-    display: block;
-    margin-top: 10px;
-    font-size: 13px;
-    font-weight: 400;
-    color: rgba(255,255,255,.65);
-    letter-spacing: 1px;
+    display: block; margin-top: 10px;
+    font-size: 13px; font-weight: 400;
+    color: rgba(255,255,255,.7);
+  }
+  .flashFace {
+    position: fixed; inset: 0; z-index: 31;
+    display: flex; align-items: center; justify-content: center;
+    font-size: min(80vw, 60vh);
+    background: #000; color: #fff;
+    opacity: 0; pointer-events: none;
+  }
+  .flashFace.on { animation: faceFlash .25s steps(2) forwards; }
+  @keyframes faceFlash {
+    0% { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0; transform: scale(1); }
   }
 </style>
 </head>
 <body>
 
-<!-- 第一幕 -->
 <div class="scene show" id="scene1">
   <button class="age-btn" id="btnAdult" type="button">已满18周岁</button>
   <button class="age-btn" id="btnMinor" type="button">未满18周岁</button>
 </div>
 
-<!-- 第二幕 -->
 <div class="scene" id="scene2">
   <div class="s2-text">
     <div class="line1">小胖，你还真打开啊？</div>
-    <div class="line2">领导怎么这么经不起考验。</div>
+    <div class="line2">这么不老实点已满18。</div>
   </div>
   <div id="clownLayer"></div>
 </div>
 
-<!-- 第二幕备选：雪花屏 -->
 <div class="scene" id="sceneMinor">
   <canvas id="snowCanvas"></canvas>
   <div class="offline-box">
     网络连接已断开
-    <small>检测到未满18周岁，已自动启动未成年人保护模式</small>
+    <small>检测到未满18周岁，已启动未成年人防沉迷乱码模式</small>
   </div>
 </div>
+<div class="flashFace" id="flashFace">🤡</div>
 
 <script>
-  // ================= Web Audio 恶搞音效 =================
+  // ================= 音效 =================
   let audioCtx = null;
   function ensureAudio() {
     if (!audioCtx) {
@@ -162,7 +206,6 @@
     if (audioCtx.state === 'suspended') audioCtx.resume();
     return audioCtx;
   }
-
   function tone(freq, dur, type, vol, slideTo, delay) {
     const ac = ensureAudio(); if (!ac) return;
     const t = ac.currentTime + (delay || 0);
@@ -177,64 +220,110 @@
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
-
-  // 搞怪小丑音效：滑音 + 跳音 + 滑稽下行
-  function playClownSfx() {
-    ensureAudio();
-    tone(880, 0.18, 'square', 0.12, 1320, 0);
-    tone(1320, 0.16, 'square', 0.1, 660, 0.18);
-    tone(660, 0.2, 'sawtooth', 0.1, 990, 0.36);
-    tone(990, 0.25, 'square', 0.1, 220, 0.58);
-    tone(220, 0.3, 'triangle', 0.12, 110, 0.86);
-    // 连续小跳音
-    for (let i = 0; i < 6; i++) {
-      tone(700 + Math.random() * 600, 0.08, 'square', 0.07, null, 1.2 + i * 0.11);
-    }
-    // 低音滑稽收尾
-    tone(90, 0.5, 'sawtooth', 0.16, 60, 1.9);
+  function noiseBurst(dur, vol, filterFreq, delay) {
+    const ac = ensureAudio(); if (!ac) return;
+    const start = ac.currentTime + (delay || 0);
+    const bufferSize = Math.floor(ac.sampleRate * dur);
+    const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    const src = ac.createBufferSource(); src.buffer = buffer;
+    const filter = ac.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = filterFreq || 1200;
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(vol || 0.2, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    src.connect(filter).connect(gain).connect(ac.destination);
+    src.start(start);
   }
 
-  // 雪花屏沙沙声
+  let clownSfxTimer = null;
+  function playClownSfx() {
+    ensureAudio();
+    // 第一波怪异小丑笑
+    const notes = [900, 1300, 700, 1500, 500, 1200, 400, 1100];
+    notes.forEach((f, i) => {
+      tone(f, 0.12, 'square', 0.11, f * 1.1, i * 0.13);
+    });
+    tone(120, 0.5, 'sawtooth', 0.16, 60, 1.1);
+    noiseBurst(0.3, 0.12, 1800, 1.4);
+
+    // 循环噪声+跳音，越吵越搞怪
+    if (clownSfxTimer) clearInterval(clownSfxTimer);
+    clownSfxTimer = setInterval(() => {
+      const f = 300 + Math.random() * 1400;
+      tone(f, 0.09, Math.random() > .5 ? 'square' : 'sawtooth', 0.08, f * (0.5 + Math.random()), 0);
+      if (Math.random() < .45) noiseBurst(0.16, 0.07, 1800);
+      if (Math.random() < .25) tone(80 + Math.random()*60, 0.2, 'triangle', 0.12, 50, 0.05);
+    }, 320);
+  }
+
   function playStaticSfx() {
     const ac = ensureAudio(); if (!ac) return;
-    const dur = 1.6;
+    const dur = 2.2;
     const size = Math.floor(ac.sampleRate * dur);
     const buffer = ac.createBuffer(1, size, ac.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / size);
-    const src = ac.createBufferSource();
-    src.buffer = buffer;
+    const src = ac.createBufferSource(); src.buffer = buffer;
     const gain = ac.createGain();
-    gain.gain.setValueAtTime(0.08, ac.currentTime);
+    gain.gain.setValueAtTime(0.1, ac.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
     src.connect(gain).connect(ac.destination);
     src.start();
   }
 
-  // ================= 流程切换 =================
+  // ================= 流程 =================
   const scene1 = document.getElementById('scene1');
   const scene2 = document.getElementById('scene2');
   const sceneMinor = document.getElementById('sceneMinor');
   const clownLayer = document.getElementById('clownLayer');
+  const flashFace = document.getElementById('flashFace');
 
-  const clownEmojis = ['🤡', '🤡', '🤡', '🎪', '🤡', '🤡', '🎭', '🤡'];
+  const clownEmojis = ['🤡','🤡','🤡','🎪','🤡','🎭','🤡','🤡','🤡'];
+  const trollWords = ['小胖上当啦','哈哈哈哈','芜湖～','不会吧不会吧','领导破防了','就这？','已老实','🤡🤡🤡','下次还敢','防不胜防'];
 
   let clownCount = 0;
   let clownTimer = null;
+  let trollTimer = null;
 
   function spawnClown() {
-    if (clownCount > 90) return;
+    if (clownCount > 130) return;
     const el = document.createElement('div');
     el.className = 'clown';
     el.textContent = clownEmojis[Math.floor(Math.random() * clownEmojis.length)];
-    el.style.left = Math.random() * 92 + 'vw';
-    el.style.top = Math.random() * 92 + 'vh';
-    el.style.fontSize = (22 + Math.random() * 46) + 'px';
-    el.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
-    el.style.animationDelay = '0s, ' + (Math.random() * .8) + 's';
-    el.style.animationDuration = (0.3 + Math.random() * .25) + 's, ' + (0.8 + Math.random() * .8) + 's';
+    el.style.left = Math.random() * 90 + 'vw';
+    el.style.top = Math.random() * 90 + 'vh';
+    el.style.fontSize = (24 + Math.random() * 56) + 'px';
+    el.style.setProperty('--rot', (Math.random() * 120 - 60) + 'deg');
+    el.style.animationDuration = (0.2 + Math.random() * .2) + 's, ' + (0.35 + Math.random() * .5) + 's';
     clownLayer.appendChild(el);
     clownCount++;
+  }
+
+  function spawnTrollText() {
+    const el = document.createElement('div');
+    el.className = 'trollText';
+    el.textContent = trollWords[Math.floor(Math.random() * trollWords.length)];
+    el.style.left = Math.random() * 68 + 'vw';
+    el.style.top = Math.random() * 78 + 'vh';
+    el.style.color = ['#ff0055','#00aa44','#0044ff','#ff8800','#aa00ff','#ffdd00'][Math.floor(Math.random()*6)];
+    el.style.setProperty('--rot', (Math.random()*60-30)+'deg');
+    clownLayer.appendChild(el);
+    setTimeout(() => el.remove(), 1700);
+  }
+
+  function spawnFakePopup() {
+    const titles = ['系统提示', '404 Not Found', '警告', 'Microsoft', '小胖检测器', '未成年人保护'];
+    const bodies = ['检测到你是小胖', '领导已被气晕', '该网页已跑路', '点确定也没用', '请勿欺骗系统', '你已进入小丑领域'];
+    const pop = document.createElement('div');
+    pop.className = 'fakePopup';
+    pop.style.left = (Math.random() * (innerWidth - 240)) + 'px';
+    pop.style.top = (Math.random() * (innerHeight - 180)) + 'px';
+    pop.innerHTML = `<div class="bar"><span>${titles[Math.floor(Math.random()*titles.length)]}</span><span>×</span></div>
+      <div class="body">${bodies[Math.floor(Math.random()*bodies.length)]}</div>
+      <div class="btnrow"><span class="btn">确定</span></div>`;
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 1800 + Math.random() * 1200);
   }
 
   function goAdult() {
@@ -244,19 +333,24 @@
     scene1.classList.remove('show');
     scene2.classList.add('show');
 
-    // 先出字，后满屏小丑
     setTimeout(() => {
-      for (let i = 0; i < 28; i++) {
-        setTimeout(spawnClown, i * 45);
-      }
+      for (let i = 0; i < 30; i++) setTimeout(spawnClown, i * 35);
+      for (let i = 0; i < 12; i++) setTimeout(spawnTrollText, i * 80);
+      for (let i = 0; i < 6; i++) setTimeout(spawnFakePopup, 200 + i * 140);
+
+      if (clownTimer) clearInterval(clownTimer);
       clownTimer = setInterval(() => {
-        if (clownCount < 120) {
-          spawnClown();
-        } else {
-          clearInterval(clownTimer);
-        }
-      }, 90);
-    }, 600);
+        if (clownCount < 160) spawnClown();
+        else clearInterval(clownTimer);
+      }, 70);
+
+      if (trollTimer) clearInterval(trollTimer);
+      trollTimer = setInterval(spawnTrollText, 180);
+
+      setInterval(() => {
+        if (Math.random() < .5) spawnFakePopup();
+      }, 550);
+    }, 380);
   }
 
   function goMinor() {
@@ -264,12 +358,17 @@
     scene1.classList.remove('show');
     sceneMinor.classList.add('show');
     startSnow();
+
+    setTimeout(() => {
+      flashFace.classList.add('on');
+      setTimeout(() => flashFace.classList.remove('on'), 260);
+    }, 900);
   }
 
   document.getElementById('btnAdult').addEventListener('click', goAdult);
   document.getElementById('btnMinor').addEventListener('click', goMinor);
 
-  // ================= 雪花屏 Canvas =================
+  // ================= 雪花屏 =================
   const snowCanvas = document.getElementById('snowCanvas');
   const sctx = snowCanvas.getContext('2d');
   let snowRunning = false;
@@ -290,8 +389,6 @@
       d[i] = v; d[i+1] = v; d[i+2] = v; d[i+3] = 255;
     }
     sctx.putImageData(img, 0, 0);
-
-    // 横向干扰条
     if (Math.random() < 0.35) {
       sctx.fillStyle = 'rgba(255,255,255,.35)';
       sctx.fillRect(0, Math.random() * h, w, 2 + Math.random() * 4);
