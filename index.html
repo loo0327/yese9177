@@ -9,9 +9,10 @@
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
     overflow: hidden; background: #000;
-    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Tahoma, sans-serif;
+    font-family: "SimSun", "PingFang SC", "Microsoft YaHei", sans-serif;
     user-select: none;
   }
+
   .scene {
     position: fixed; inset: 0;
     display: none; align-items: center; justify-content: center;
@@ -25,6 +26,7 @@
     width: min(72vw, 300px); height: 74px;
     border: none; border-radius: 14px;
     font-size: 24px; font-weight: 900;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
     letter-spacing: 2px; cursor: pointer;
     transition: transform .08s;
   }
@@ -38,29 +40,33 @@
   /* 第二幕 */
   #scene2 {
     background: #fff; z-index: 20;
-    animation: screenShake .14s steps(2) infinite;
+    animation: screenShake .12s steps(2) infinite;
   }
   @keyframes screenShake {
     0% { transform: translate(0,0); }
-    33% { transform: translate(1.5px,-1.5px); }
-    66% { transform: translate(-1.5px,1px); }
-    100% { transform: translate(1px,1.5px); }
+    33% { transform: translate(2px,-2px); }
+    66% { transform: translate(-2px,1px); }
+    100% { transform: translate(1px,2px); }
   }
   .s2-text {
     position: relative; z-index: 2;
     text-align: center; padding: 0 20px;
-    font-weight: 900;
-    font-size: clamp(2rem, 9vw, 3.6rem);
-    letter-spacing: 6px;
-    color: #d40000;
-    text-shadow: 2px 2px 0 #000;
-    animation: textGlitch .12s steps(2) infinite;
+    font-weight: 900; line-height: 1.8;
+    font-size: clamp(1.6rem, 7vw, 2.6rem);
+    color: #111;
+    animation: textRainbow .18s steps(2) infinite, textJitter .08s steps(2) infinite;
   }
-  @keyframes textGlitch {
-    0% { transform: translate(0,0); color: #d40000; }
-    33% { transform: translate(2px,-2px); color: #000; }
-    66% { transform: translate(-2px,1px); color: #0044ff; }
-    100% { transform: translate(1px,1px); color: #d40000; }
+  @keyframes textRainbow {
+    0% { color: #ff0055; }
+    25% { color: #00aa44; }
+    50% { color: #0044ff; }
+    75% { color: #ff8800; }
+    100% { color: #111; }
+  }
+  @keyframes textJitter {
+    0% { transform: translate(0,0) rotate(0); }
+    50% { transform: translate(2px,-2px) rotate(.5deg); }
+    100% { transform: translate(-2px,1px) rotate(-.5deg); }
   }
 
   /* 小丑层 */
@@ -74,6 +80,7 @@
     opacity: 0;
     animation: clownPop .25s cubic-bezier(.2,1.8,.4,1) forwards,
                clownWiggle .45s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 6px rgba(255,0,80,.45));
   }
   @keyframes clownPop {
     to { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
@@ -82,117 +89,70 @@
     from { margin-top: 0; margin-left: 0; filter: hue-rotate(0deg); }
     to { margin-top: -8px; margin-left: 8px; filter: hue-rotate(180deg); }
   }
-  .trollText {
-    position: absolute; z-index: 4;
-    font-weight: 900; pointer-events: none;
-    font-size: clamp(14px, 4vw, 22px);
-    white-space: nowrap; text-shadow: 2px 2px 0 #000;
-    animation: trollFly 1.6s ease-out forwards;
-  }
-  @keyframes trollFly {
-    0% { opacity: 0; transform: translateY(20px) scale(.5); }
-    15% { opacity: 1; }
-    100% { opacity: 0; transform: translateY(-120px) scale(1.4) rotate(var(--rot, 20deg)); }
-  }
 
-  /* ============ 高仿真 Windows 报错弹窗 ============ */
-  .winPopup {
-    position: fixed; z-index: 60;
-    width: 340px; max-width: 92vw;
-    background: #f0f0f0;
-    border: 1px solid #003399;
-    border-radius: 4px;
-    box-shadow: 0 8px 28px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35);
-    overflow: hidden;
+  /* 高度仿旧系统弹窗 */
+  .fakePopup {
+    position: fixed; z-index: 50;
+    width: 280px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080, 3px 3px 0 rgba(0,0,0,.45);
     color: #000;
-    font-family: "Microsoft YaHei", "Segoe UI", Tahoma, sans-serif;
+    font-family: "SimSun", "MS Sans Serif", Tahoma, sans-serif;
     font-size: 13px;
-    animation: winPop .18s ease-out;
+    pointer-events: none;
+    animation: popupShake .08s steps(2) infinite;
   }
-  @keyframes winPop {
-    from { transform: scale(.86); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
+  @keyframes popupShake {
+    0% { transform: translate(0,0); }
+    50% { transform: translate(1px,-1px); }
+    100% { transform: translate(-1px,1px); }
   }
-  .winTitle {
-    background: linear-gradient(180deg, #2a6bd6 0%, #0e4bb5 55%, #003399 100%);
+  .fakePopup .bar {
+    background: linear-gradient(90deg, #000080, #1084d0);
     color: #fff;
-    padding: 6px 8px;
-    font-size: 12px;
-    font-weight: bold;
+    padding: 3px 4px 3px 6px;
+    font-weight: bold; font-size: 12px;
     display: flex; justify-content: space-between; align-items: center;
-    letter-spacing: .3px;
   }
-  .winTitle .winClose {
-    width: 20px; height: 18px;
-    background: #d9534f;
-    border: 1px solid #fff;
-    color: #fff;
-    font-size: 12px; font-weight: bold;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 2px;
+  .fakePopup .bar .close {
+    width: 16px; height: 14px;
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #fff #404040 #404040 #fff;
+    color: #000; font-size: 11px; line-height: 12px;
+    text-align: center; font-weight: bold;
   }
-  .winBody {
-    display: flex; gap: 12px;
-    padding: 14px 14px 10px;
-    background: #f0f0f0;
+  .fakePopup .body {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 14px 12px 10px;
   }
-  .winIcon {
-    flex: 0 0 42px;
-    width: 42px; height: 42px;
+  .fakePopup .icon {
+    width: 32px; height: 32px; flex: 0 0 32px;
     border-radius: 50%;
-    background: #d40000;
-    color: #fff;
+    background: #e00000;
+    color: #fff; font-weight: 900; font-size: 22px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 26px; font-weight: 900;
-    box-shadow: inset 0 0 0 2px #ff8a8a;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #800000;
   }
-  .winIcon.shield {
-    background: linear-gradient(180deg, #e53935, #9a0000);
-    border-radius: 8px;
-    font-size: 22px;
+  .fakePopup .msg {
+    line-height: 1.45;
+    font-weight: bold;
+    word-break: break-all;
   }
-  .winMsg {
-    line-height: 1.5;
-    font-size: 13px;
-    color: #111;
+  .fakePopup .btnrow {
+    padding: 4px 12px 12px; text-align: right;
   }
-  .winMsg b { color: #b00000; }
-  .winProgress {
-    margin: 4px 14px 10px;
-    height: 14px;
-    background: #d8d8d8;
-    border: 1px solid #888;
-    position: relative;
-    overflow: hidden;
-  }
-  .winProgress span {
-    position: absolute; left: 0; top: 0; bottom: 0;
-    width: 0%;
-    background: repeating-linear-gradient(90deg, #1f9d1f 0 10px, #27b327 10px 20px);
-    animation: progGrow 3.2s linear forwards;
-  }
-  @keyframes progGrow {
-    to { width: 100%; }
-  }
-  .winBtns {
-    padding: 8px 14px 12px;
-    display: flex; justify-content: flex-end; gap: 8px;
-    background: #e6e6e6;
-    border-top: 1px solid #cfcfcf;
-  }
-  .winBtn {
-    min-width: 72px;
-    padding: 4px 12px;
-    font-size: 12px;
-    background: linear-gradient(180deg, #fdfdfd, #e2e2e2);
-    border: 1px solid #9a9a9a;
-    border-radius: 2px;
-    text-align: center;
-    color: #111;
-  }
-  .winBtn.primary {
-    border-color: #0e4bb5;
-    box-shadow: inset 0 0 0 1px #8ab4f8;
+  .fakePopup .btn {
+    display: inline-block;
+    min-width: 68px; padding: 3px 10px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #fff #404040 #404040 #fff;
+    font-size: 12px; text-align: center;
+    font-family: "SimSun", Tahoma, sans-serif;
   }
 
   /* 备选雪花屏 */
@@ -206,6 +166,7 @@
     padding: 20px 26px;
     background: rgba(0,0,0,.75);
     border: 2px solid #fff;
+    animation: textJitter .1s steps(2) infinite;
   }
   .offline-box small {
     display: block; margin-top: 10px;
@@ -242,7 +203,7 @@
   <canvas id="snowCanvas"></canvas>
   <div class="offline-box">
     网络连接已断开
-    <small>检测到未满18周岁，已启动未成年人保护乱码模式</small>
+    <small>检测到未满18周岁，已启动未成年人防沉迷乱码模式</small>
   </div>
 </div>
 <div class="flashFace" id="flashFace">🤡</div>
@@ -289,28 +250,23 @@
     src.start(start);
   }
 
-  // Windows 经典错误提示音
-  function playErrorDing() {
-    tone(880, 0.12, 'sine', 0.14, 820, 0);
-    tone(660, 0.16, 'sine', 0.12, 600, 0.11);
-  }
-
   let clownSfxTimer = null;
   function playClownSfx() {
     ensureAudio();
     const notes = [900, 1300, 700, 1500, 500, 1200, 400, 1100];
     notes.forEach((f, i) => {
-      tone(f, 0.12, 'square', 0.1, f * 1.1, i * 0.13);
+      tone(f, 0.12, 'square', 0.11, f * 1.1, i * 0.13);
     });
-    tone(120, 0.5, 'sawtooth', 0.14, 60, 1.1);
-    noiseBurst(0.3, 0.1, 1800, 1.4);
+    tone(120, 0.5, 'sawtooth', 0.16, 60, 1.1);
+    noiseBurst(0.3, 0.12, 1800, 1.4);
 
     if (clownSfxTimer) clearInterval(clownSfxTimer);
     clownSfxTimer = setInterval(() => {
       const f = 300 + Math.random() * 1400;
-      tone(f, 0.09, Math.random() > .5 ? 'square' : 'sawtooth', 0.07, f * (0.5 + Math.random()), 0);
-      if (Math.random() < .45) noiseBurst(0.16, 0.06, 1800);
-    }, 360);
+      tone(f, 0.09, Math.random() > .5 ? 'square' : 'sawtooth', 0.08, f * (0.5 + Math.random()), 0);
+      if (Math.random() < .45) noiseBurst(0.16, 0.07, 1800);
+      if (Math.random() < .25) tone(80 + Math.random()*60, 0.2, 'triangle', 0.12, 50, 0.05);
+    }, 320);
   }
 
   function playStaticSfx() {
@@ -336,11 +292,10 @@
   const flashFace = document.getElementById('flashFace');
 
   const clownEmojis = ['🤡','🤡','🤡','🎪','🤡','🎭','🤡','🤡','🤡'];
-  const trollWords = ['张康上当啦','哈哈哈哈','芜湖～','不会吧不会吧','领导破防了','就这？','已老实','🤡🤡🤡','下次还敢','防不胜防'];
 
   let clownCount = 0;
   let clownTimer = null;
-  let trollTimer = null;
+  let popupTimer = null;
 
   function spawnClown() {
     if (clownCount > 130) return;
@@ -349,88 +304,56 @@
     el.textContent = clownEmojis[Math.floor(Math.random() * clownEmojis.length)];
     el.style.left = Math.random() * 90 + 'vw';
     el.style.top = Math.random() * 90 + 'vh';
-    el.style.fontSize = (24 + Math.random() * 54) + 'px';
+    el.style.fontSize = (24 + Math.random() * 56) + 'px';
     el.style.setProperty('--rot', (Math.random() * 120 - 60) + 'deg');
     el.style.animationDuration = (0.2 + Math.random() * .2) + 's, ' + (0.35 + Math.random() * .5) + 's';
     clownLayer.appendChild(el);
     clownCount++;
   }
 
-  function spawnTrollText() {
-    const el = document.createElement('div');
-    el.className = 'trollText';
-    el.textContent = trollWords[Math.floor(Math.random() * trollWords.length)];
-    el.style.left = Math.random() * 68 + 'vw';
-    el.style.top = Math.random() * 78 + 'vh';
-    el.style.color = ['#ff0055','#00aa44','#0044ff','#ff8800','#aa00ff','#ffdd00'][Math.floor(Math.random()*6)];
-    el.style.setProperty('--rot', (Math.random()*60-30)+'deg');
-    clownLayer.appendChild(el);
-    setTimeout(() => el.remove(), 1700);
-  }
-
-  // ============ 高仿真吓人弹窗内容 ============
-  const fakeAlerts = [
-    {
-      title: 'Windows Defender 安全警报',
-      icon: '!',
-      shield: true,
-      msg: '检测到 <b>木马病毒 Trojan.Win32.Fake2027</b> 正在入侵您的设备。<br>摄像头与麦克风已被远程调用，键盘输入正在被记录。',
-      btn1: '立即清除', btn2: '允许访问'
-    },
-    {
-      title: '系统安全中心',
-      icon: '!',
-      shield: true,
-      msg: '<b>高危木马程序</b> 已植入系统核心文件。<br>正在加密 C 盘全部文档，预计 3 分钟内完成。',
-      btn1: '强制查杀', btn2: '稍后处理'
-    },
-    {
-      title: 'Microsoft 安全警告',
-      icon: '×',
-      shield: false,
-      msg: '检测到 <b>勒索病毒 Ransom.Lock.2027</b> 正在后台运行。<br>您的照片、聊天记录、浏览记录正在被上传。',
-      btn1: '阻止并删除', btn2: '忽略'
-    },
-    {
-      title: '设备入侵警报',
-      icon: '!',
-      shield: true,
-      msg: '远程 IP 182.xx.xx.77 正在尝试接管本机。<br>已发现 <b>摄像头被调用、屏幕被实时录制</b>。',
-      btn1: '立即断开', btn2: '继续查看'
-    },
-    {
-      title: '杀毒引擎提示',
-      icon: '×',
-      shield: false,
-      msg: '发现 <b>18 个高危木马</b>、<b>7 个间谍软件</b>。<br>系统建议立即重启并全盘查杀，否则设备可能报废。',
-      btn1: '立即修复', btn2: '取消'
-    }
+  const popupTitles = [
+    '系统警告',
+    'Trojan.Win32.Gen',
+    '系统入侵检测',
+    '404 Not Found',
+    'Windows Defender',
+    '摄像头访问警告',
+    '防火墙已失效',
+    '隐私数据上传中'
+  ];
+  const popupBodies = [
+    '检测到木马病毒正在植入系统，请立即断开网络。',
+    '系统已被远程控制，摄像头正在被调用。',
+    '警告：检测到不明程序正在读取相册和通讯录。',
+    '文件已加密，正在尝试上传隐私数据…',
+    '木马病毒 Trojan.Win32 已进入内存。',
+    '防火墙被绕过，入侵者已获取管理员权限。',
+    '系统检测到非法访问，已被植入跟踪脚本。',
+    '你的设备已被锁定，请勿关机。',
+    '检测到张康未老实，正在执行强制警告。'
   ];
 
   function spawnFakePopup() {
-    const a = fakeAlerts[Math.floor(Math.random() * fakeAlerts.length)];
     const pop = document.createElement('div');
-    pop.className = 'winPopup';
-    pop.style.left = Math.max(8, Math.random() * (innerWidth - 360)) + 'px';
-    pop.style.top = Math.max(8, Math.random() * (innerHeight - 220)) + 'px';
+    pop.className = 'fakePopup';
+    const w = 280, h = 150;
+    pop.style.left = Math.max(8, Math.random() * (innerWidth - w - 16) + 8) + 'px';
+    pop.style.top = Math.max(8, Math.random() * (innerHeight - h - 16) + 8) + 'px';
+    const title = popupTitles[Math.floor(Math.random() * popupTitles.length)];
+    const body = popupBodies[Math.floor(Math.random() * popupBodies.length)];
     pop.innerHTML = `
-      <div class="winTitle">
-        <span>${a.title}</span>
-        <span class="winClose">×</span>
+      <div class="bar">
+        <span>${title}</span>
+        <span class="close">×</span>
       </div>
-      <div class="winBody">
-        <div class="winIcon ${a.shield ? 'shield' : ''}">${a.icon}</div>
-        <div class="winMsg">${a.msg}</div>
+      <div class="body">
+        <div class="icon">!</div>
+        <div class="msg">${body}</div>
       </div>
-      <div class="winProgress"><span></span></div>
-      <div class="winBtns">
-        <span class="winBtn primary">${a.btn1}</span>
-        <span class="winBtn">${a.btn2}</span>
-      </div>
+      <div class="btnrow"><span class="btn">确定</span></div>
     `;
     document.body.appendChild(pop);
-    playErrorDing();
-    setTimeout(() => pop.remove(), 3200 + Math.random() * 1600);
+    setTimeout(() => pop.remove(), 2200 + Math.random() * 1600);
   }
 
   function goAdult() {
@@ -442,22 +365,19 @@
 
     setTimeout(() => {
       for (let i = 0; i < 30; i++) setTimeout(spawnClown, i * 35);
-      for (let i = 0; i < 12; i++) setTimeout(spawnTrollText, i * 80);
-      for (let i = 0; i < 5; i++) setTimeout(spawnFakePopup, 180 + i * 160);
+      for (let i = 0; i < 5; i++) setTimeout(spawnFakePopup, 250 + i * 160);
 
       if (clownTimer) clearInterval(clownTimer);
       clownTimer = setInterval(() => {
-        if (clownCount < 150) spawnClown();
+        if (clownCount < 160) spawnClown();
         else clearInterval(clownTimer);
       }, 70);
 
-      if (trollTimer) clearInterval(trollTimer);
-      trollTimer = setInterval(spawnTrollText, 190);
-
-      setInterval(() => {
-        if (Math.random() < .55) spawnFakePopup();
-      }, 700);
-    }, 300);
+      if (popupTimer) clearInterval(popupTimer);
+      popupTimer = setInterval(() => {
+        if (Math.random() < .75) spawnFakePopup();
+      }, 600);
+    }, 380);
   }
 
   function goMinor() {
